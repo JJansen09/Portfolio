@@ -1,0 +1,107 @@
+WRC SCRAPER — SETUP & RUN GUIDE
+================================
+
+WHAT YOU NEED
+-------------
+- Python 3.10 or newer (you already have this)
+- An internet connection
+- About 30-60 minutes of run time (it's scraping ~1000 rally pages politely)
+
+
+STEP 1 — INSTALL DEPENDENCIES
+------------------------------
+Open a terminal / command prompt, then run:
+
+    pip install requests beautifulsoup4
+
+That's it. No other libraries needed.
+
+
+STEP 2 — PUT THE SCRAPER SOMEWHERE SENSIBLE
+--------------------------------------------
+Move juwra_scraper.py to a folder you can find easily.
+Example: C:\Users\YourName\Desktop\wrc\juwra_scraper.py
+
+The output file (wrc_raw.jsonl) will be saved in the SAME folder
+as the script, so make sure you have write access there.
+
+
+STEP 3 — RUN IT
+---------------
+In your terminal, navigate to the folder:
+
+    cd C:\Users\YourName\Desktop\wrc
+
+Then run:
+
+    python juwra_scraper.py
+
+You'll see output like this as it runs:
+
+    Season 1973...
+      Found 13 rallies
+      Rd 01 Monte Carlo
+      Rd 02 Sweden
+      ...
+      → 847 records written
+
+    Season 1974...
+      ...
+
+Let it run. Don't close the terminal.
+
+
+STEP 4 — WHAT TO EXPECT
+------------------------
+- Runtime: roughly 30-60 minutes total (0.8 second delay per page,
+  ~2 pages per rally, ~500+ rallies across 52 seasons)
+- You can watch it progress in the terminal — it prints each rally as it goes
+- Any warnings will look like:  [WARN] or [UNACCOUNTED] — these are normal
+  for incomplete early-era pages, don't panic
+- When it finishes you'll see:
+    Done. XXXXX total records written to wrc_raw.jsonl
+
+
+STEP 5 — FIND YOUR OUTPUT FILE
+--------------------------------
+wrc_raw.jsonl will be in the same folder as juwra_scraper.py.
+It will be a few MB in size.
+
+
+STEP 6 — UPLOAD TO CLAUDE
+--------------------------
+Start a new Claude conversation.
+Upload TWO files:
+  1. wrc_raw.jsonl         (your freshly scraped data)
+  2. INSTRUCTIONS_FOR_CLAUDE.txt  (tells Claude exactly what to build)
+
+Then just say something like:
+  "Here's the JSONL and instructions, please build the spreadsheet."
+
+
+TROUBLESHOOTING
+---------------
+"pip is not recognized"
+  → Try:  python -m pip install requests beautifulsoup4
+
+"python is not recognized"
+  → Try:  py juwra_scraper.py
+  → Or find Python in your Start menu and use IDLE
+
+Script crashes early with connection errors
+  → Check your internet connection
+  → Try increasing the delay: open the script in Notepad,
+    find DELAY_SECONDS = 0.8 and change it to 1.5
+
+Script produces an empty or tiny JSONL
+  → The calendar pages may have changed format
+  → Upload the JSONL anyway and tell Claude — it can diagnose from the data
+
+Want to test before running the full 1973-2025 scrape?
+  → Open the script in Notepad, find:
+      START_YEAR = 1973
+      END_YEAR   = 2025
+  → Change to:
+      START_YEAR = 1989
+      END_YEAR   = 1989
+  → Run it — should finish in ~2 minutes and produce a small test JSONL

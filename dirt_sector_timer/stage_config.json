@@ -1,0 +1,19 @@
+{
+  "stage": {
+    "name": "Oberstein",
+    "location": "Baumholder",
+    "country": "Germany",
+    "surface": "tarmac",
+    "distance_km": 11.68,
+    "distance_mi": 7.258
+  },
+  "car": {
+    "name": "Subaru Impreza 1995",
+    "rally_class": "Group A",
+    "year": 1995,
+    "drive": "AWD",
+    "trans_type": "H-Pattern",
+    "power_bhp": 320,
+    "weight_kg": 1230
+  }
+}

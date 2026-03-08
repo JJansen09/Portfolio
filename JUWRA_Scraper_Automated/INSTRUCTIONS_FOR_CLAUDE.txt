@@ -1,0 +1,126 @@
+WRC SPREADSHEET PROJECT — INSTRUCTIONS FOR CLAUDE
+===================================================
+Read this file before doing anything else.
+
+CONTEXT
+-------
+The attached wrc_raw.jsonl was scraped from juwra.com and contains every
+WRC rally entry from 1973 to 2025. Each line is one car in one rally.
+
+JSONL SCHEMA (per line):
+  season       - year (1973-2025)
+  rally        - rally name string
+  round        - round number within the season
+  car          - car model name exactly as Juwra lists it (no normalization)
+  group        - class string e.g. "G4", "A8", "N4", "WRC", "Rally1", "??"
+  status       - "finished" or "dnf" (dnf = retired OR non-starter)
+  position     - 1 if overall winner, null otherwise
+  overall_win  - true/false
+  group_win    - true/false (first finisher in their class that rally)
+
+
+YOUR TASK
+---------
+Aggregate the JSONL into an Excel spreadsheet (.xlsx).
+One row per unique (car, group) combination.
+
+
+SPREADSHEET STRUCTURE
+---------------------
+- Group header rows: one row per group era (e.g. "Group 4", "Group A", "WRC")
+  with all stat columns left blank/blacked out.
+- Under each header: all car models that competed in that class, sorted
+  alphabetically by car name.
+- Cars that competed in multiple classes get one row per class.
+
+
+COLUMNS (in order)
+------------------
+1.  Car Name / Class      - car model string from JSONL (or group header label)
+2.  Years Run             - e.g. "1973-1977" for consecutive,
+                            "1973, 1975, 1978" for non-consecutive
+3.  # Years               - count of distinct seasons the car appeared
+4.  Cars Entered          - total individual entries across all rallies
+                            (3 cars in one rally + 2 in another = 5)
+5.  Cars Finished         - total entries with status="finished"
+6.  Cars DNFed            - total entries with status="dnf"
+                            (includes both retirements AND non-starters)
+7.  Group Wins            - count of group_win=true records
+8.  Overall Wins          - count of overall_win=true records
+9.  Drivers Championship Wins   - seasons where a driver in this car won
+                                  the drivers title (may be 0 for many years)
+10. Manufacturer Championship Wins - seasons where this car's manufacturer
+                                     won the title, credited to the car model
+                                     with the most wins that season
+
+
+GROUP ERA CLASSIFICATION
+------------------------
+Use these header rows (in chronological order of their era):
+
+  Group 1 / 2 / 3 / 4    (1973-1981, pre-Group B)
+  Group B                 (1982-1986)
+  Group A                 (1987-1996, includes Group N running alongside)
+  Group N                 (separate header — cars that only ran N class)
+  WRC / S2000 / Kit Car   (1997-2011, modern classes)
+  Rally1 / Rally2         (2022-present)
+
+Juwra group strings to classify:
+  G1, G2, G3, G4          → Group 1/2/3/4 era
+  A (any), A5-A8          → Group A era
+  B                       → Group B era
+  N (any), N1-N4          → Group N
+  WRC                     → WRC era
+  S2000, R5, Kit          → WRC/S2000 era
+  Rally1, Rally2          → Rally1/Rally2 era
+  ??                      → flag these, put in a misc section at the bottom
+
+
+YEARS RUN FORMAT
+----------------
+- Consecutive years: use a dash  →  "1995-1999"
+- Non-consecutive: use commas    →  "1995, 1997, 1999"
+- Single year: just the year     →  "2003"
+
+
+MANUFACTURER CHAMPIONSHIP ATTRIBUTION
+--------------------------------------
+- If one manufacturer entered multiple car models in a season, credit the
+  championship win to whichever model had the most overall_wins that season.
+- If tied, credit to the model with the most group_wins.
+- Data source: cross-reference with juwra.com/manufacturers_titles.html
+  if needed to verify which manufacturer won each year.
+
+
+DRIVERS CHAMPIONSHIP
+---------------------
+- Not awarded every season in the early years (started properly in 1979).
+- Credit the win to whatever car model the champion was driving.
+- If the champion drove multiple models that season, use the one they
+  scored the most points in (approximate from overall_wins in the data).
+
+
+STYLING
+-------
+- Group header rows: dark background, white bold text, span all columns
+- Car rows: alternating light/white row shading within each group section
+- Freeze the top row (column headers)
+- Bold the column header row
+- Autofit column widths
+- Flag any car with group="??" in a light yellow highlight
+
+
+KNOWN DATA QUIRKS TO WATCH FOR
+-------------------------------
+- Some early rallies have no entry list ("leading entries only") so car
+  counts may be slightly understated for 1973-1979.
+- group="??" appears for some cars — classify as misc, don't discard.
+- The same physical car can appear under slightly different name strings
+  (e.g. "Renault-Alpine A110" vs "Renault-Alpine A110 1800") — DO NOT
+  merge these, treat each string as a separate row per instructions.
+- Non-starter entries are already coded as status="dnf" in the JSONL.
+
+
+OUTPUT FILE
+-----------
+Save as: wrc_statistics_1973_2025.xlsx

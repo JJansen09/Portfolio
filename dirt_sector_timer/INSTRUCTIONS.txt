@@ -1,0 +1,269 @@
+╔══════════════════════════════════════════════════════════╗
+║        DiRT Rally 2.0  —  Sector Timer  v2.0             ║
+╚══════════════════════════════════════════════════════════╝
+
+WHAT THIS DOES
+──────────────
+Reads live UDP telemetry from DiRT Rally 2.0 while you drive.
+Splits every stage into equal sectors, shows split/sector times
+with green/red deltas vs your class personal best, and logs
+every packet to a CSV for later analysis.
+
+Before each stage you select your car and stage in the Setup DB
+tool (HTML file), click Export, and the config is written
+automatically. No manual editing required.
+
+
+FILES IN THIS PACKAGE
+─────────────────────
+  dirt-rally-2-setup-db.html       Setup DB — select car & stage, export config
+  bridge.py                        Bridge server (connects Setup DB to sector timer)
+  sector_timer.py                  Sector timer (main script)
+  dirt_rally_2_cars_enriched.jsonl Car fingerprint database (55 cars)
+  dirt_rally_2_stages.jsonl        Stage distance database (156 stages)
+  start_bridge.bat                 Double-click to start the bridge server
+  run.bat                          Double-click to start the sector timer
+  stage_config.json                Example config — overwritten by bridge on export
+  INSTRUCTIONS.txt                 This file
+
+FILES CREATED AT RUNTIME (same folder)
+───────────────────────────────────────
+  stage_config.json          Written by bridge.py each time you export
+  sector_times.json          Auto-created — stores your class PBs
+  session_log_current.csv    Written live during each stage
+  logs\<Class>\<Stage>_best.csv      Best completed run for that class + stage
+  logs\<Class>\<Stage>_previous.csv  Last completed run for that class + stage
+
+
+══════════════════════════════════════════════════════════
+  STEP 1 — INSTALL PYTHON
+══════════════════════════════════════════════════════════
+
+Both scripts (bridge.py and sector_timer.py) require Python 3.8
+or later. No extra packages needed — standard library only.
+
+Download: https://www.python.org/downloads/
+During install, check "Add Python to PATH".
+
+Verify it works: open Command Prompt and run:
+  python --version
+
+If you already have Python installed, you are done with Step 1.
+
+
+══════════════════════════════════════════════════════════
+  STEP 2 — PUT FILES IN ONE FOLDER
+══════════════════════════════════════════════════════════
+
+Extract everything into one folder, e.g. C:\DiRT_Timer\
+
+The final layout should look like this:
+
+  C:\DiRT_Timer\
+    dirt-rally-2-setup-db.html
+    bridge.py
+    sector_timer.py
+    dirt_rally_2_cars_enriched.jsonl
+    dirt_rally_2_stages.jsonl
+    start_bridge.bat
+    run.bat
+    stage_config.json
+    INSTRUCTIONS.txt
+
+  start_bridge.bat and run.bat are already included —
+  no need to create them.
+
+
+══════════════════════════════════════════════════════════
+  STEP 3 — ENABLE UDP IN DIRT RALLY 2.0
+══════════════════════════════════════════════════════════
+
+1. Close DiRT Rally 2.0 if it is running.
+
+2. Open this file in a text editor:
+   C:\Users\<YOUR NAME>\Documents\My Games\DiRT Rally 2.0\
+   hardwaresettings\hardware_settings_config.xml
+
+3. Find the <udp> line and change it to:
+   <udp enabled="true" extradata="3" ip="127.0.0.1" port="20777" delay="1" />
+
+4. Save and close.
+
+DiRT will now broadcast full telemetry every frame while you
+drive. The game reads this file on launch, so make the change
+while DiRT is closed.
+
+
+══════════════════════════════════════════════════════════
+  STEP 4 — START THE BRIDGE SERVER
+══════════════════════════════════════════════════════════
+
+Double-click start_bridge.bat (or run: python bridge.py)
+
+You will see:
+  ╔══════════════════════════════════════════════╗
+  ║   DiRT Rally 2.0  Bridge Server              ║
+  ╚══════════════════════════════════════════════╝
+    Listening : http://127.0.0.1:58471
+    Output    : C:\DiRT_Timer\stage_config.json
+    Stage DB  : 156 stages loaded
+    Car DB    : 55 cars loaded
+
+Keep this window open the entire session. You can leave it
+running all day — it uses no meaningful resources.
+
+
+══════════════════════════════════════════════════════════
+  STEP 5 — EXPORT YOUR CAR AND STAGE
+══════════════════════════════════════════════════════════
+
+Do this before every stage (or whenever you change car or stage).
+
+1. Make sure the bridge is running (Step 4).
+
+2. Double-click dirt-rally-2-setup-db.html to open it in
+   your browser. No internet connection required.
+
+3. Select a class → select your car → select a location
+   → click the stage name you are about to run.
+
+4. Click the orange "▶ Export to Sector Timer" button
+   at the top of the detail panel.
+
+5. The status line in the browser will update to:
+   ✓ Written → C:\DiRT_Timer\stage_config.json  (7.258 mi)
+
+   stage_config.json is now ready. The bridge looked up
+   the stage distance automatically from the local database.
+
+
+══════════════════════════════════════════════════════════
+  STEP 6 — RUN THE SECTOR TIMER
+══════════════════════════════════════════════════════════
+
+1. Export your stage config first (Step 5).
+2. Double-click run.bat (or run: python sector_timer.py)
+
+You will see the loaded config, for example:
+
+  ╔══════════════════════════════════════════════╗
+  ║   DiRT Rally 2.0  Sector Timer  v2.0         ║
+  ╚══════════════════════════════════════════════╝
+
+    Cars DB    : 55 cars
+    Stages DB  : 156 stages
+
+    Stage      : Oberstein -- Baumholder, Germany
+    Distance   : 7.258 mi
+    Surface    : tarmac
+    Car        : Subaru Impreza 1995 (1995)
+    Class      : Group A | Drive: AWD | Trans: H-Pattern
+    Sectors    : 4 x 1.8145 mi
+
+    Class best : none yet
+
+  Listening on 127.0.0.1:20777  (waiting for stage start...)
+
+3. Launch DiRT Rally 2.0 and drive a stage.
+4. The timer activates automatically when you start moving.
+
+During a stage you will see:
+
+  >> STAGE STARTED  Oberstein
+
+  [OK] Car confirmed: Subaru Impreza 1995  RPM:8000  Gears:6
+  [OK] Stage confirmed: Oberstein  DB:11680m  Live:11665m
+
+  -- Sector 1  @  1.815 mi --
+     Split  : 1:42.183  -0.412s   prev: 1:42.595
+     Sector : 1:42.183  -0.412s   prev: 1:42.595
+     Speed  : 68.3 mph   RPM: 5800   Gear: 4
+     Pedals : Throttle 87%  Brake 0%  Clutch 0%
+
+  -- FINISH  @  7.258 mi --
+     ...
+
+  ** NEW CLASS BEST for [Group A]!
+
+
+══════════════════════════════════════════════════════════
+  DATA FILES REFERENCE
+══════════════════════════════════════════════════════════
+
+dirt_rally_2_stages.jsonl
+  156 rally stages. Each line is one stage with:
+  name, location, country, surface, distance_km, distance_mi,
+  confidence (confirmed / single_source), sources, dlc flag.
+
+  79 stages are marked "single_source" — distance comes from
+  one web source only and has not been cross-verified yet.
+  These will still work; the timer will print a warning.
+
+dirt_rally_2_cars_enriched.jsonl
+  55 rally cars. Each line is one car with:
+  name, class, max_rpm, idle_rpm, max_gears,
+  year, power_bhp, weight_kg, drive, trans, trans_type,
+  power_to_weight.
+
+  5 cars (Autobianchi A112, Lancia Beta Montecarlo,
+  Citroen Xsara Kit Car, Citroen Xsara Rally, Hyundai i20 R5)
+  have RPM/gear data only — setup enrichment not available.
+
+sector_times.json  (auto-generated)
+  Your personal bests, stored by class then stage name.
+  Safe to delete to reset all times. Back it up to keep records.
+
+session_log_current.csv  (written live, deleted on reset/DNF)
+logs\<Class>\<Stage>_best.csv      (best run for that class + stage)
+logs\<Class>\<Stage>_previous.csv  (last completed run for that class + stage)
+  Full telemetry — one row per UDP packet. At 100fps uncapped
+  each file is roughly 15-20MB per stage. Previous is always
+  overwritten by the most recent run; best only updates when
+  you set a new class PB on that stage.
+
+  Example after a few sessions:
+    logs\
+      Group A\
+        Oberstein_best.csv
+        Oberstein_previous.csv
+        Hammerstein_best.csv
+        Hammerstein_previous.csv
+      R5\
+        Oberstein_best.csv
+        Oberstein_previous.csv
+
+
+══════════════════════════════════════════════════════════
+  TROUBLESHOOTING
+══════════════════════════════════════════════════════════
+
+"✗ Bridge not running"
+  → start_bridge.bat is not running. Start it first, then
+    click Export again.
+
+"ERROR: stage_config.json not found. Export a stage from the Setup DB first."
+  → You have not exported yet. Run the bridge (Step 4) and
+    export from the Setup DB (Step 5) before starting the timer.
+
+"python is not recognized as an internal or external command"
+  → Python is not installed or not on PATH.
+    Re-run the Python installer and check "Add Python to PATH".
+
+Timer starts but shows nothing when driving
+  → DiRT UDP is not enabled. Check Step 3.
+  → Make sure extradata=3 — lower values send fewer fields.
+
+[!!] CAR MISMATCH
+  → The car you exported does not match what you are actually
+    driving. Re-export from the Setup DB with the correct car.
+
+[!!] STAGE MISMATCH
+  → The exported stage does not match the live track length
+    from telemetry. Re-export with the correct stage selected,
+    or the stage DB distance may need verifying (single_source).
+
+[?] not in stage DB / not in car DB
+  → Name not found in the local JSONL database.
+    This should not happen if you export via the Setup DB tool.
+    If editing stage_config.json manually, check spelling and
+    case exactly.
