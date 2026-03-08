@@ -1,6 +1,6 @@
 # JJ Jansen — Portfolio
 
-17-year-old developer from Sammamish, WA. I build tools that solve real problems — telemetry systems, booking backends, AI-powered web apps, and data scrapers. Currently running [Eastside AI Education](https://esaiedu.com), an AI literacy tutoring business.
+16-year-old developer from Sammamish, WA. I build tools that solve real problems — telemetry systems, booking backends, AI-powered web apps, and data scrapers. Currently running [Eastside AI Education](https://esaiedu.com), an AI literacy tutoring business.
 
 ---
 
