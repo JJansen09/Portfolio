@@ -44,3 +44,4 @@ An automated scraper and parser for rally stage results from Juwra.com.
 
 - 🌐 [esaiedu.com](https://esaiedu.com)
 - 🐙 [github.com/JJansen09](https://github.com/JJansen09)
+- ✉️ [jj7528481@gmail.com](jj7528481@gmail.com)
