@@ -13,9 +13,8 @@ A real-time telemetry overlay for DiRT Rally 2.0 built in Python.
 - Tracks sector times and PB deltas across **55 cars and 156 stages**
 - Identifies the active car automatically via a JSONL vehicle database
 - Exports a full setup database as a standalone HTML file
-- Custom Camaro SVG dashboard with mechanical detail (suspension, transfer case, mirrors)
 
-**Tech:** Python, UDP sockets, HTML/CSS, JSONL, OpenCV (car outline tracing from blueprints)
+**Tech:** Python, UDP sockets, HTML/CSS, JSONL
 
 ---
 
