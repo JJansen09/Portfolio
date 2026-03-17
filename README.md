@@ -32,7 +32,6 @@ An automated scraper and parser for rally stage results from Juwra.com.
 
 ## About Me
 
-- 🏫 Pursuing secondary education in Political Science/Social Studies at WWU
 - 🚗 Car enthusiast — 2019 Camaro LTG 2.0T, sim racing (DiRT Rally 2.0, Assetto Corsa)
 - 🤖 Running Eastside AI Education — AI literacy tutoring for students and small businesses
 - ✈️ Interested in aviation and systems engineering
